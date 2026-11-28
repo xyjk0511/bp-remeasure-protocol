@@ -1,0 +1,32 @@
+{
+  "comment": "v6-r1-20261126：由 seal-prep/input_manifest.candidate.json 冻结（哈希与字节数为 2026-11-26 实测，与 data/DOWNLOADS.tsv 及 spec.json download_hashes_reference 一致）",
+  "input_root": "data/raw",
+  "inputs": [
+    {
+      "bytes": 3412720,
+      "file": "demo_j.xpt",
+      "role": "demo_j",
+      "sha256": "c0b46e0345ea19404928656277c8b0d10b0cca348a9b2fe4fc3c67e8b7ee73ec"
+    },
+    {
+      "bytes": 1466000,
+      "file": "bpx_j.xpt",
+      "role": "bpx_j",
+      "sha256": "f98f1d9a4c18173e715c749b4294f6f1525140d5ad5751316bb17cc038fb3423"
+    },
+    {
+      "bytes": 694400,
+      "file": "bpxo_j.xpt",
+      "role": "bpqo_j",
+      "sha256": "9a7f4b6d0e327282b0032c94ab85936c9b1027e5e4d410bcda6af23f188665c4"
+    },
+    {
+      "bytes": 544560,
+      "file": "bpq_j.xpt",
+      "role": "bpq_j",
+      "sha256": "63cfe1c331a1e7d3534328ac86312a21ffee3e01aa189bc1f74d06855239e5aa"
+    }
+  ],
+  "project_id": "p08-bp-remeasure",
+  "schema_version": 1
+}

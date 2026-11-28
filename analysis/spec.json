@@ -1,0 +1,174 @@
+{
+  "spec_id": "p08-bp-remeasure",
+  "prereg_sha256_prefix": "d07b52d37ed6de90",
+  "prereg_file": "../docs/PREREG.md",
+  "sections": {
+    "fields": "PREREG 纳入/排除、变量清单、NCHS 对照表；docs/official_BPX_J_doc.html；docs/official_BPXO_J_doc.html；docs/DOWNLOADS.tsv",
+    "inclusion": "PREREG 纳入/排除",
+    "rule": "PREREG 冻结的规则与参考标准",
+    "estimand": "PREREG 主估计量、抽样设计与区间",
+    "decision": "PREREG 判定标准、容许范围及其解释",
+    "sensitivity": "PREREG 敏感性分析"
+  },
+  "inputs": {
+    "roles": ["demo_j", "bpx_j", "bpqo_j", "bpq_j"],
+    "manifest_file": "data/input_manifest.json",
+    "manifest_entry_filenames": {
+      "demo_j": "demo_j.xpt",
+      "bpx_j": "bpx_j.xpt",
+      "bpqo_j": "bpxo_j.xpt",
+      "bpq_j": "bpq_j.xpt"
+    },
+    "download_hashes_reference": {
+      "bpx_j": "f98f1d9a4c18173e715c749b4294f6f1525140d5ad5751316bb17cc038fb3423",
+      "bpxo_j": "9a7f4b6d0e327282b0032c94ab85936c9b1027e5e4d410bcda6af23f188665c4",
+      "demo_j": "c0b46e0345ea19404928656277c8b0d10b0cca348a9b2fe4fc3c67e8b7ee73ec",
+      "bpq_j": "63cfe1c331a1e7d3534328ac86312a21ffee3e01aa189bc1f74d06855239e5aa"
+    },
+    "comment": "download_hashes_reference 只作交叉参照（docs/DOWNLOADS.tsv）；运行核对以冻结清单 data/input_manifest.json 为准。"
+  },
+  "columns": {
+    "demo_j": ["SEQN", "RIDAGEYR", "RIDEXPRG", "WTMEC2YR", "SDMVPSU", "SDMVSTRA"],
+    "bpx_j": ["SEQN", "PEASCCT1", "BPXSY1", "BPXDI1", "BPXSY2", "BPXDI2", "BPXSY3", "BPXDI3"],
+    "bpqo_j": ["SEQN", "BPAOMNTS", "BPXOSY1", "BPXODI1", "BPXOSY2", "BPXODI2", "BPXOSY3", "BPXODI3"],
+    "bpq_j": ["SEQN", "BPQ020", "BPQ040A", "BPQ050A"],
+    "note": "读数据函数无'默认读全部列'参数；列集只取自本文件（合同一.3、四.1）。AP 第 4 槽（BPXSY4/BPXDI4）不入主域，故不读取。"
+  },
+  "merge": {
+    "key": "SEQN",
+    "rule": "以 DEMO_J 为主键一人一行；每文件键唯一性先验证，重复键即失败（PREREG 纳入/排除·合并）。"
+  },
+  "inclusion": {
+    "min_age_years": 18,
+    "weight": {"name": "WTMEC2YR", "require": "WTMEC2YR>0"},
+    "design_vars": ["SDMVSTRA", "SDMVPSU"],
+    "reading_bounds": {"lower_exclusive": 0.0, "upper_inclusive": 300.0},
+    "ap_readings": ["BPXSY1", "BPXDI1", "BPXSY2", "BPXDI2", "BPXSY3", "BPXDI3"],
+    "op_readings": ["BPXOSY1", "BPXODI1", "BPXOSY2", "BPXODI2", "BPXOSY3", "BPXODI3"],
+    "safety_exclusion": {"var": "PEASCCT1", "exclude_value": 1, "blank": "no_exclusion"},
+    "pregnancy": {"var": "RIDEXPRG", "exclude_value": 1, "retain": [2, 3, "blank"]},
+    "medication_free_domain": {
+      "comment": "未服药敏感性域（PREREG 纳入/排除·服药者）：BPQ020=2，或 BPQ020=1 且 BPQ040A=2，或 BPQ040A=1 且 BPQ050A=2；BPQ050A=1 为现服药；其余（空白/拒答/不知道）不进入，单列人数。",
+      "vars": ["BPQ020", "BPQ040A", "BPQ050A"]
+    },
+    "timewindow_domain": {"var": "BPAOMNTS", "abs_max_minutes": 1440, "comment": "非缺失且 abs(BPAOMNTS)≤1440（PREREG 敏感性分析·时间窗）"},
+    "flow_rows": [
+      "mec_total", "adults", "complete_readings", "dbp_zero_excluded",
+      "known_pregnant_excluded",
+      "ridexprg_1_excluded", "ridexprg_2_retained",
+      "ridexprg_3_retained", "ridexprg_blank_retained",
+      "final_domain"
+    ],
+    "comment": "0<值≤300 同时排除 DBP=0（PREREG：DBP=0 在词典中是可记录值，按冻结口径排除）。样本流行按 PREREG 人数记录条逐列。"
+  },
+  "rule": {
+    "trigger": {"sbp_ge": 130.0, "dbp_ge": 80.0},
+    "selection": "若 S1>=130 或 D1>=80，整对采用第 2 读 (S2,D2)；否则整对采用第 1 读 (S1,D1)；SBP/DBP 不分别挑选（PREREG 冻结规则）。",
+    "classify": {"sbp_ge": 140.0, "dbp_ge": 90.0},
+    "reference": {"mean_sbp_ge": 140.0, "mean_dbp_ge": 90.0, "round": "none",
+                  "comment": "参考=(S2+S3)/2、(D2+D3)/2；比较前不取整，半毫米均值按实数比较。"},
+    "missed_definition": "missed(d) = 参考阳性(d) 且 规则阴性(d)",
+    "delta_definition": "Δ = 漏判率(AP) - 漏判率(OP)，单位：百分点（signed）"
+  },
+  "design": {
+    "strata": "SDMVSTRA",
+    "psu": "SDMVPSU",
+    "weight": "WTMEC2YR",
+    "build_on": "全部正 MEC 权重记录，先建全设计再取分析域（PREREG 抽样设计与区间）。",
+    "variance": "Taylor 线性化（层内 PSU 中心化得分离差平方和；全设计中只要存在单 PSU 层则记不可判定 singleton_stratum_in_design、不计算方差与区间，并保留 singleton_strata 计数，见 SPEC_QUESTIONS_CODE.md Q1）",
+    "interval": {"confidence": 0.95, "quantile": "t(df_design)", "df_rule": "n_psu_in_domain - n_strata_in_domain"},
+    "unit": "percentage_points"
+  },
+  "gates": {
+    "estimability": [
+      "denominator_weight_sum>0",
+      "design_estimable",
+      "each_disagreement_direction_supported_by>=2_psu"
+    ],
+    "interval_validity": [
+      "variance finite and >0",
+      "endpoints finite",
+      "L<U (真零宽 L=U 判门槛失败)"
+    ],
+    "admin_min_disagreements": 40,
+    "decision_margin_pp": 2.0,
+    "decision_rules": [
+      "门槛失败 -> 不可判定 (undecidable)，记录原因；不进入分档",
+      "L>-2 且 U<2 -> 范围内 equivalent_margin",
+      "L>2 或 U<-2 -> 超出 out_of_margin，报告方向",
+      "其余（单边跨界、端点恰等于界值、双端触界）-> 证据不足 insufficient"
+    ],
+    "no_fallback": "不得切换为独立二项区间、普通个体 bootstrap、正态 1.96 或未加权检验（PREREG 停止规则）。",
+    "unrounded": "判定用未舍入端点；显示舍入不参与判定。"
+  },
+  "secondary": {
+    "items": [
+      "missed_rate_ap", "missed_rate_op", "refpos_rate_ap", "refpos_rate_op",
+      "missed_given_refpos_ap", "missed_given_refpos_op",
+      "retest_rate_ap", "retest_rate_op",
+      "discordant_ap_plus", "discordant_ap_minus",
+      "delta_unmedicated", "delta_within_1440",
+      "order_strata_description",
+      "sens_trigger_140_90", "sens_classify_ref_130_80", "sens_unweighted"
+    ]
+  },
+  "reliability": {
+    "standard": "NCHS Series 2, No. 175 (2017) & NHANES Reliability of Estimates tutorial",
+    "alpha": 0.05,
+    "min_sample_size": 30,
+    "min_effective_sample_size": 30,
+    "large_abs_width_ge": 0.30,
+    "small_abs_width_le": 0.05,
+    "max_rel_width_pct": 130.0,
+    "min_df": 8,
+    "proportion_quantities": [
+      "missed_rate_ap", "missed_rate_op",
+      "refpos_rate_ap", "refpos_rate_op",
+      "retest_rate_ap", "retest_rate_op",
+      "missed_given_refpos_ap", "missed_given_refpos_op"
+    ]
+  },
+  "outputs": {
+    "synthetic_suffix": "_synthetic",
+    "result_tables_dir": "results",
+    "formal_dir": "results_formal",
+    "tables": {
+      "main_result": "main_result",
+      "sample_flow": "sample_flow",
+      "secondary": "secondary_results",
+      "sensitivity": "sensitivity_results",
+      "failure_status": "failure_status",
+      "reliability": "reliability_report"
+    }
+  },
+  "required_code_files": [
+    "analysis/gate.py",
+    "analysis/spec.json",
+    "analysis/spec.py",
+    "analysis/loader.py",
+    "analysis/classify.py",
+    "analysis/design.py",
+    "analysis/reliability.py",
+    "analysis/estimate.py",
+    "analysis/reporting.py",
+    "analysis/acceptance.py",
+    "analysis/synth.py",
+    "analysis/cli.py",
+    "analysis/entry_points.json",
+    "analysis/make_required_tests.py",
+    "analysis/tests/conftest.py",
+    "analysis/tests/test_acceptance.py",
+    "analysis/tests/test_classification.py",
+    "analysis/tests/test_cli_real_e2e.py",
+    "analysis/tests/test_decision.py",
+    "analysis/tests/test_final_regressions.py",
+    "analysis/tests/test_gate.py",
+    "analysis/tests/test_fix1_regressions.py",
+    "analysis/tests/test_mutation.py",
+    "analysis/tests/test_pipeline.py",
+    "analysis/tests/test_r3_regressions.py",
+    "analysis/tests/test_reliability.py",
+    "analysis/tests/test_smoke.py",
+    "analysis/tests/test_variance.py"
+  ]
+}

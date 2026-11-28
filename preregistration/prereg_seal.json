@@ -1,0 +1,37 @@
+{
+ "frozen_at": "2026-11-26T04:32:19.408150-08:00",
+ "timezone": "America/Los_Angeles (UTC-08:00)",
+ "prereg_body_file": "docs/PREREG.md",
+ "prereg_body_sha256": "d07b52d37ed6de9059c320d35e672cf177abb3fece949b5b414eefbdd266ca5a",
+ "prereg_file": "PREREG.md",
+ "prereg_version": "第 6 版",
+ "sealed_copy": "sealed/PREREG_v6_d07b52d37ed6.md",
+ "code_sha256": {
+  "analysis/acceptance.py": "6b87c47275dda059a318621474e66156e0332857218795454198969c7e77156d",
+  "analysis/classify.py": "7b4cf7edcc627abed5582788870ef1b34cf9a5d5a766b84488e364f47cfd164d",
+  "analysis/cli.py": "448edfc52384c7ad0dc32fb9f5ed96547966ce7f922e9d29bc5ee49e715890be",
+  "analysis/design.py": "3b48bd012c749468e63a889c918f5bf2f02b49c72010274875b2df062acfcd98",
+  "analysis/entry_points.json": "dfed18f2785382685ca27bb374ba10a7a9256cfda20fc45f6fd970666a69365b",
+  "analysis/estimate.py": "b06f6192b792e02f65bf7f961e5eb6f7b11af38fb0a1625535e05adaba1ec13f",
+  "analysis/gate.py": "0a566757baaaa432df291f6a6b346db3419e322bd044ea8818fa339619b59fa3",
+  "analysis/loader.py": "f089e6f550ac12721f5a1fc664afdce65d58a21a6a0ce682e5d6c450b5aff364",
+  "analysis/make_required_tests.py": "3f1bf9c802b93612d62026e8519fd6ffc6b174ea4dd4d2bd4ed5a42646950af8",
+  "analysis/reliability.py": "3440c47eb5b6913780c392a666254e4029f43624b98f63a848b30853124fe6c4",
+  "analysis/reporting.py": "74a24a8abddf19f4ca48c752d027b1f744c24b66ecc0c277006f6966247303b1",
+  "analysis/spec.json": "75b7e9e6bbc5cd7faca701f397e230cea46d3ea213268dc2e93a4ba1ecbefe1c",
+  "analysis/spec.py": "93671c62edec2e9972aa2078abf790f9cb9a401c1c2bfcf9aefd7b050320de88",
+  "analysis/synth.py": "f9b26abd7b624c035aedb790dfdedbdebf2196ca7a3a4f23bd1c800334f04587"
+ },
+ "required_tests_file": "项目外信任根 trust-roots/p08-bp/required_tests.json（128 项）",
+ "required_tests_sha256": "097a071f33490cd7c5bc18b63e47aaaea6da8af14b361e2e9811b818eba078a6",
+ "environment": "Python 3.12.10；numpy 2.3.5、pandas 2.3.3、scipy 1.17.1、pyreadstat 1.3.5、pytest 9.1.1（独立虚拟环境）；封存前两种模式各 128 项通过",
+ "effects_inspected_before_seal": false,
+ "effects_note": "封存前没有在真实受检者上执行本研究的逐人规则－参考分类，没有计算不一致人数、Δ、主区间或判定。封存前已接触的真实数据内容（样本流、读数分布、文献复现的高血压与 II 期分类率等）见预注册“已经看过什么”一节；作者 2026-11-25 确认此前未在其他工作中分析过 NHANES 2017–2020 血压数据。",
+ "review_status": "第 3、4 版各经一轮只读审查修订；第 5 版（只改状态措辞）经 Astra 核对，指出的 3 条 HIGH、2 条 MEDIUM、1 条 LOW 已由主线程改掉。第 6 版只改版本说明和必需测试项数（125→128），原因见 archive/20261126-pre-v6/VOID_v5_seal.md。第 6 版改动经 Astra 核对，指出的 1 条 HIGH（新增句断言超出证据）、1 条 LOW（改动范围措辞）已按建议改掉。",
+ "seal_type": "本地冻结加 SHA-256 存证，不是外部注册；公开时间戳为随后的 OSF 登记。",
+ "known_gaps_at_seal": [
+  "放行记录 release.json、验收记录 acceptance.json 和冻结输入清单 data/input_manifest.json 在 OSF 登记后、真实运行前生成",
+  "spec.json 不在闸门核对的 approved_code_files 内（只在本封存记录里登记哈希）"
+ ],
+ "supersedes": "第 5 版封存记录（archive/20261126-pre-v6/prereg_seal.json，已作废）"
+}
